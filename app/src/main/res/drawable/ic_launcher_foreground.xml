@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bold architectural twin-tower + roofline mark centered inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,76 V40 L54,28 L74,40 V76 H62 V58 H46 V76 Z M43,45 H49 V51 H43 Z M59,45 H65 V51 H59 Z M51,37 H57 V43 H51 Z" />
+    <path
+        android:fillColor="#FF93C5FD"
+        android:pathData="M50,62 H58 V76 H50 Z" />
+</vector>

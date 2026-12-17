@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPropertyUnit(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 24 &&
+             data.propertyName is string && data.propertyName.size() >= 1 && data.propertyName.size() <= 80 &&
+             data.tenantName is string && data.tenantName.size() <= 80 &&
+             data.tenantPhone is string && data.tenantPhone.size() <= 30 &&
+             data.tenantEmail is string && data.tenantEmail.size() <= 100 &&
+             isNumber(data.monthlyRent) && data.monthlyRent >= 0 && data.monthlyRent <= 10000000 &&
+             isNumber(data.securityDeposit) && data.securityDeposit >= 0 && data.securityDeposit <= 50000000 &&
+             data.occupancyStatus in ['OCCUPIED', 'VACANT', 'NOTICE'] &&
+             data.leaseStart is string && data.leaseStart.size() <= 24 &&
+             data.leaseEnd is string && data.leaseEnd.size() <= 24 &&
+             data.leaseSigned is bool &&
+             data.keysHandedOver is int && data.keysHandedOver >= 0 && data.keysHandedOver <= 50 &&
+             data.moveChecklistNotes is string && data.moveChecklistNotes.size() <= 500;
+    }
+
+    function isValidRentInvoice(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 24 &&
+             data.tenantName is string && data.tenantName.size() >= 1 && data.tenantName.size() <= 80 &&
+             data.billingMonth is string && data.billingMonth.size() >= 1 && data.billingMonth.size() <= 32 &&
+             isNumber(data.amount) && data.amount > 0 && data.amount <= 10000000 &&
+             data.dueDate is string && data.dueDate.size() >= 1 && data.dueDate.size() <= 24 &&
+             data.status in ['PENDING', 'OVERDUE', 'PAID'] &&
+             data.paymentMethod is string && data.paymentMethod.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 400;
+    }
+
+    function isValidWorkOrder(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 24 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category in ['PLUMBING', 'ELECTRICAL', 'HVAC', 'APPLIANCE', 'GENERAL'] &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] &&
+             data.vendorName is string && data.vendorName.size() <= 80 &&
+             isNumber(data.estimatedCost) && data.estimatedCost >= 0 && data.estimatedCost <= 10000000 &&
+             data.status in ['OPEN', 'IN_PROGRESS', 'COMPLETED'] &&
+             data.notes is string && data.notes.size() <= 400;
+    }
+
+    function isValidUtilityBill(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 24 &&
+             data.utilityType in ['ELECTRICITY', 'WATER', 'GAS', 'SHARED'] &&
+             data.billingPeriod is string && data.billingPeriod.size() >= 1 && data.billingPeriod.size() <= 32 &&
+             isNumber(data.previousReading) && data.previousReading >= 0 && data.previousReading <= 10000000 &&
+             isNumber(data.currentReading) && data.currentReading >= data.previousReading && data.currentReading <= 10000000 &&
+             isNumber(data.ratePerUnit) && data.ratePerUnit >= 0 && data.ratePerUnit <= 10000 &&
+             isNumber(data.totalAmount) && data.totalAmount >= 0 && data.totalAmount <= 10000000 &&
+             data.status in ['UNBILLED', 'BILLED', 'PAID'];
+    }
+
+    function isValidPropertyCheck(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.unitCode is string && data.unitCode.size() >= 1 && data.unitCode.size() <= 24 &&
+             data.checkType in ['ROUTINE', 'MOVE_IN', 'MOVE_OUT', 'COMPLIANCE'] &&
+             data.inspectorName is string && data.inspectorName.size() >= 1 && data.inspectorName.size() <= 80 &&
+             data.passedItems is int && data.passedItems >= 0 && data.passedItems <= 200 &&
+             data.totalItems is int && data.totalItems >= 1 && data.totalItems <= 200 &&
+             data.passedItems <= data.totalItems &&
+             data.status in ['SCHEDULED', 'PASSED', 'ACTION_NEEDED'] &&
+             data.findings is string && data.findings.size() <= 500;
+    }
+
+    function isValidTenantNotice(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.audienceUnit is string && data.audienceUnit.size() >= 1 && data.audienceUnit.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category in ['ANNOUNCEMENT', 'REMINDER', 'MESSAGE'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+             data.channel in ['PORTAL', 'SMS', 'EMAIL'];
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /properties/{propertyId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(propertyId);
+        allow create: if isOwner(userId) &&
+                         isValidId(propertyId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'propertyName', 'tenantName', 'tenantPhone',
+                           'tenantEmail', 'monthlyRent', 'securityDeposit', 'occupancyStatus',
+                           'leaseStart', 'leaseEnd', 'leaseSigned', 'keysHandedOver',
+                           'moveChecklistNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'propertyName', 'tenantName', 'tenantPhone',
+                           'tenantEmail', 'monthlyRent', 'securityDeposit', 'occupancyStatus',
+                           'leaseStart', 'leaseEnd', 'leaseSigned', 'keysHandedOver',
+                           'moveChecklistNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidPropertyUnit(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(propertyId) &&
+                         isValidPropertyUnit(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'unitCode', 'propertyName', 'tenantName', 'tenantPhone',
+                             'tenantEmail', 'monthlyRent', 'securityDeposit', 'occupancyStatus',
+                             'leaseStart', 'leaseEnd', 'leaseSigned', 'keysHandedOver',
+                             'moveChecklistNotes', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'leaseSigned', 'keysHandedOver', 'moveChecklistNotes', 'updatedAt'
+                           ])
+                         );
+      }
+
+      match /rentInvoices/{invoiceId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(invoiceId);
+        allow create: if isOwner(userId) &&
+                         isValidId(invoiceId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'tenantName', 'billingMonth', 'amount',
+                           'dueDate', 'status', 'paymentMethod', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'tenantName', 'billingMonth', 'amount',
+                           'dueDate', 'status', 'paymentMethod', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidRentInvoice(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(invoiceId) &&
+                         isValidRentInvoice(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           // Action: Update status or record payment (locked once PAID)
+                           (existing().status != 'PAID' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'status', 'paymentMethod', 'notes', 'amount', 'dueDate', 'updatedAt'
+                            ])) ||
+                           // Action: Update notes only
+                           incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+                         );
+      }
+
+      match /workOrders/{orderId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(orderId);
+        allow create: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'title', 'category', 'priority',
+                           'vendorName', 'estimatedCost', 'status', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'title', 'category', 'priority',
+                           'vendorName', 'estimatedCost', 'status', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidWorkOrder(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(orderId) &&
+                         isValidWorkOrder(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           // Action: Progress work order or update vendor/cost (locked once COMPLETED)
+                           (existing().status != 'COMPLETED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'status', 'priority', 'vendorName', 'estimatedCost', 'notes', 'updatedAt'
+                            ])) ||
+                           // Action: Append notes on any work order
+                           incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+                         );
+      }
+
+      match /utilityBills/{billId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(billId);
+        allow create: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'utilityType', 'billingPeriod',
+                           'previousReading', 'currentReading', 'ratePerUnit', 'totalAmount',
+                           'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'utilityType', 'billingPeriod',
+                           'previousReading', 'currentReading', 'ratePerUnit', 'totalAmount',
+                           'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidUtilityBill(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(billId) &&
+                         isValidUtilityBill(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         existing().status != 'PAID' &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+
+      match /propertyChecks/{checkId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(checkId);
+        allow create: if isOwner(userId) &&
+                         isValidId(checkId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'checkType', 'inspectorName',
+                           'passedItems', 'totalItems', 'status', 'findings', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'checkType', 'inspectorName',
+                           'passedItems', 'totalItems', 'status', 'findings', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidPropertyCheck(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(checkId) &&
+                         isValidPropertyCheck(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) && (
+                           (existing().status != 'PASSED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'passedItems', 'status', 'findings', 'updatedAt'
+                            ])) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['findings', 'updatedAt'])
+                         );
+      }
+
+      match /tenantNotices/{noticeId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(noticeId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'audienceUnit', 'title', 'category',
+                           'message', 'channel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'audienceUnit', 'title', 'category',
+                           'message', 'channel', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         isValidTenantNotice(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         isValidTenantNotice(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'updatedAt']);
+      }
+    }
+  }
+}

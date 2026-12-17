@@ -1,0 +1,6 @@
+{
+  "name": "Sashtika",
+  "description": "Sashtika Tenant Management — end-to-end rent tracking, lease records, maintenance work orders, utility billing, and property operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

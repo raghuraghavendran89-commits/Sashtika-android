@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Sashtika</string>
+    <string name="brand_kicker">COMPLETE PROPERTY &amp; TENANT SOLUTIONS</string>
+    <string name="brand_title">Sashtika Tenant Management</string>
+    <string name="brand_subtitle">End-to-end rent tracking, maintenance coordination, and tenant operations.</string>
+    <string name="hero_headline">Every unit, clearly managed.</string>
+    <string name="hero_body">Empower your management team, cut operating stress, and deliver a better living experience for every resident.</string>
+    <string name="sign_in_cta">Sign in with Google</string>
+    <string name="sign_out_cta">Sign Out</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_units">Units</string>
+    <string name="nav_rent">Rent</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_portal">Portal</string>
+</resources>

@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "PropertyUnit": {
+      "title": "PropertyUnit",
+      "description": "A rental unit with occupancy, tenant contact, lease terms, and move-in/out handover state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "unitCode": { "type": "string", "description": "Short unit identifier such as A-204" },
+        "propertyName": { "type": "string", "description": "Building or property name" },
+        "tenantName": { "type": "string", "description": "Current resident full name or empty if vacant" },
+        "tenantPhone": { "type": "string", "description": "Resident phone number" },
+        "tenantEmail": { "type": "string", "description": "Resident email address" },
+        "monthlyRent": { "type": "number", "description": "Monthly rent amount" },
+        "securityDeposit": { "type": "number", "description": "Security deposit held" },
+        "occupancyStatus": { "type": "string", "enum": ["OCCUPIED", "VACANT", "NOTICE"] },
+        "leaseStart": { "type": "string", "description": "Lease start date YYYY-MM-DD" },
+        "leaseEnd": { "type": "string", "description": "Lease end date YYYY-MM-DD" },
+        "leaseSigned": { "type": "boolean", "description": "Whether digital lease agreement is signed" },
+        "keysHandedOver": { "type": "integer", "description": "Number of key sets handed over" },
+        "moveChecklistNotes": { "type": "string", "description": "Move-in/out checklist and deposit notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "unitCode", "propertyName", "tenantName", "tenantPhone",
+        "tenantEmail", "monthlyRent", "securityDeposit", "occupancyStatus",
+        "leaseStart", "leaseEnd", "leaseSigned", "keysHandedOver",
+        "moveChecklistNotes", "createdAt", "updatedAt"
+      ]
+    },
+    "RentInvoice": {
+      "title": "RentInvoice",
+      "description": "Monthly rent invoice and payment status for ledger tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitCode": { "type": "string" },
+        "tenantName": { "type": "string" },
+        "billingMonth": { "type": "string" },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "OVERDUE", "PAID"] },
+        "paymentMethod": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "unitCode", "tenantName", "billingMonth", "amount",
+        "dueDate", "status", "paymentMethod", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "WorkOrder": {
+      "title": "WorkOrder",
+      "description": "Maintenance work order with vendor assignment and cost tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitCode": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "GENERAL"] },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"] },
+        "vendorName": { "type": "string" },
+        "estimatedCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "COMPLETED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "unitCode", "title", "category", "priority",
+        "vendorName", "estimatedCost", "status", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "UtilityBill": {
+      "title": "UtilityBill",
+      "description": "Sub-metered utility usage reading and split billing record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitCode": { "type": "string" },
+        "utilityType": { "type": "string", "enum": ["ELECTRICITY", "WATER", "GAS", "SHARED"] },
+        "billingPeriod": { "type": "string" },
+        "previousReading": { "type": "number" },
+        "currentReading": { "type": "number" },
+        "ratePerUnit": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["UNBILLED", "BILLED", "PAID"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "unitCode", "utilityType", "billingPeriod",
+        "previousReading", "currentReading", "ratePerUnit", "totalAmount",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "PropertyCheck": {
+      "title": "PropertyCheck",
+      "description": "Routine property walk-through, compliance audit, or move-in/out checklist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitCode": { "type": "string" },
+        "checkType": { "type": "string", "enum": ["ROUTINE", "MOVE_IN", "MOVE_OUT", "COMPLIANCE"] },
+        "inspectorName": { "type": "string" },
+        "passedItems": { "type": "integer" },
+        "totalItems": { "type": "integer" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "PASSED", "ACTION_NEEDED"] },
+        "findings": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "unitCode", "checkType", "inspectorName",
+        "passedItems", "totalItems", "status", "findings", "createdAt", "updatedAt"
+      ]
+    },
+    "TenantNotice": {
+      "title": "TenantNotice",
+      "description": "Tenant portal announcement, payment reminder, or direct resident message.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "audienceUnit": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["ANNOUNCEMENT", "REMINDER", "MESSAGE"] },
+        "message": { "type": "string" },
+        "channel": { "type": "string", "enum": ["PORTAL", "SMS", "EMAIL"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "audienceUnit", "title", "category",
+        "message", "channel", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyUnit" },
+      "description": "User-scoped property units and lease records"
+    },
+    "/users/{userId}/rentInvoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/RentInvoice" },
+      "description": "User-scoped monthly rent invoices and payment history"
+    },
+    "/users/{userId}/workOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/WorkOrder" },
+      "description": "User-scoped maintenance work orders"
+    },
+    "/users/{userId}/utilityBills/{billId}": {
+      "schema": { "$ref": "#/entities/UtilityBill" },
+      "description": "User-scoped sub-metering utility bills"
+    },
+    "/users/{userId}/propertyChecks/{checkId}": {
+      "schema": { "$ref": "#/entities/PropertyCheck" },
+      "description": "User-scoped property walk-throughs and move-in/out inspections"
+    },
+    "/users/{userId}/tenantNotices/{noticeId}": {
+      "schema": { "$ref": "#/entities/TenantNotice" },
+      "description": "User-scoped tenant portal notices and messages"
+    }
+  }
+}
